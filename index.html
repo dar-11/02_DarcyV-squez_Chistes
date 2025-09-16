@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuck Norris Jokes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      text-align: center;
+      padding: 50px;
+    }
+
+    .container {
+      background-color: rgb(254, 201, 201);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      display: inline-block;
+      max-width: 600px;
+    }
+
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #ff9fed;
+      color: rgb(94, 92, 92);
+      border: none;
+      border-radius: 5px;
+    }
+
+    button:hover {
+      background-color: #e619dc;
+    }
+
+    #joke-text, #translation-title, #joke-translated {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    #translation-title {
+      font-weight: bold;
+      margin-top: 30px;
+      color: #333;
+    }
+
+    #joke-translated {
+      color: #555;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Chistes de Chuck Norris</h1>
+    <button id="get-joke">¡Dame un chiste!</button>
+    <p id="joke-text">¿Quieres Reírte un poco? Presiona el botón.</p>
+    <p id="translation-title" style="display: none;">Traducido al español:</p>
+    <p id="joke-translated"></p>
+  </div>
+
+  <script>
+    document.getElementById('get-joke').addEventListener('click', () => {
+      const jokeText = document.getElementById('joke-text');
+      const translationTitle = document.getElementById('translation-title');
+      const jokeTranslated = document.getElementById('joke-translated');
+
+      jokeText.textContent = 'Cargando chiste...';
+      translationTitle.style.display = 'none';
+      jokeTranslated.textContent = '';
+
+      fetch('https://api.chucknorris.io/jokes/random')
+        .then(response => response.json())
+        .then(data => {
+          const joke = data.value;
+          jokeText.textContent = joke;
+
+          const encodedJoke = encodeURIComponent(joke);
+          const translationURL = `https://api.mymemory.translated.net/get?q=${encodedJoke}&langpair=en|es`;
+
+          fetch(translationURL)
+            .then(res => res.json())
+            .then(result => {
+              const translated = result.responseData.translatedText;
+              translationTitle.style.display = 'block';
+              jokeTranslated.textContent = translated;
+            })
+            .catch(err => {
+              translationTitle.style.display = 'block';
+              jokeTranslated.textContent = 'No se pudo traducir el chiste.';
+              console.error('Error en la traducción:', err);
+            });
+        })
+        .catch(error => {
+          jokeText.textContent = 'Ups... algo salió mal.';
+          translationTitle.style.display = 'none';
+          jokeTranslated.textContent = '';
+          console.error('Error al obtener el chiste:', error);
+        });
+    });
+  </script>
+</body>
+</html>
